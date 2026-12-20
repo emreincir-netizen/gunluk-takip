@@ -1,21 +1,33 @@
-# Security Policy
+# Güvenlik Politikası
 
-## Supported Versions
+## Desteklenen sürüm
 
-Use this section to tell people about which versions of your project are
-currently being supported with security updates.
+Yalnızca yayındaki güncel sürüm desteklenir:
+https://emreincir-netizen.github.io/gunluk-takip/ (bu deponun `main` dalı).
+Ayrı sürüm numarası yoktur; düzeltmeler doğrudan bu sürüme yapılır.
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 5.1.x   | :white_check_mark: |
-| 5.0.x   | :x:                |
-| 4.0.x   | :white_check_mark: |
-| < 4.0   | :x:                |
+## Sayfanın güvenlik yapısı
 
-## Reporting a Vulnerability
+- Sunucu tarafı yoktur. Notlar yalnızca kullanıcının kendi tarayıcısında
+  (`localStorage`) saklanır; hiçbir yere gönderilmez.
+- Sayfa dış kaynak (yazı tipi, betik, görsel) yüklemez.
+- İçerik güvenlik politikası (CSP) tarayıcıya hiçbir dış bağlantıya izin
+  vermemesini söyler (`default-src 'none'`). Yalnızca sayfanın kendi betiği
+  ve stili, sha256 özetleriyle çalışır.
+- Kullanıcının yazdığı metin her zaman düz metin olarak basılır (HTML olarak
+  yorumlanmaz).
+- Site yalnızca HTTPS üzerinden sunulur.
 
-Use this section to tell people how to report a vulnerability.
+Bilinen sınır: Notlar bilgisayarda şifrelenmeden durur. Aynı bilgisayarı ve
+tarayıcı profilini kullanan biri notları görebilir. Bu yüzden müşteri adı yerine
+baş harf veya kısa kod kullanın.
 
-Tell them where to go, how often they can expect to get an update on a
-reported vulnerability, what to expect if the vulnerability is accepted or
-declined, etc.
+## Güvenlik açığı bildirme
+
+Lütfen açığı herkese açık bir "Issue" olarak **yazmayın**. Bunun yerine bu
+deponun **Security** sekmesindeki **Report a vulnerability** düğmesiyle gizli
+olarak bildirin:
+https://github.com/emreincir-netizen/gunluk-takip/security/advisories/new
+
+Bildirimde şunlar yardımcı olur: sorunun kısa tanımı, nasıl tekrarlanacağı,
+kullanılan tarayıcı ve sürümü.
