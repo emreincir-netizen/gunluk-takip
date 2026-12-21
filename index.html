@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mG7VyEyO5Upq5rADoG2lq5QTXu+YBtIk0XJs+XcjNUA='; style-src 'sha256-wHULauRMIIoxAxUjT7iKM38ttI/tIRXx5iZ1DpZkrro='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-PAc1wwlH8bs35EsdeswpyT6k5O+4wGYzXeUj/G+EzEo='; style-src 'sha256-wHULauRMIIoxAxUjT7iKM38ttI/tIRXx5iZ1DpZkrro='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Günlük İş Takip</title>
 <style>
@@ -114,11 +114,14 @@ html,body{background:#fff}
 
   var SINIR = 200;
   var SIRA = ['yapilacak', 'yarim', 'bitti'];
-  var VARSAYILAN_SABLONLAR = ['Sözleşme imzası', 'Kredi kartı başvurusu', 'Teslim', 'Kredi girişi',
+  var ESKI_VARSAYILAN_SABLONLAR = ['Sözleşme imzası', 'Kredi kartı başvurusu', 'Teslim', 'Kredi girişi',
     'Kredi kullandırımı', 'KMH girişi', 'KMH kullandırımı', 'Müşteri ziyareti', 'Toplantı'];
+  var VARSAYILAN_SABLONLAR = ESKI_VARSAYILAN_SABLONLAR.concat(['Vergi', 'SGK', 'Limit yenileme',
+    'Teminat mektubu', 'Çek karnesi', 'POS başvurusu', 'Hesap açılışı', 'Evrak tamamlama',
+    'Müşteri araması', 'Maaş protokolü', 'Gecikme/tahsilat takibi', 'İpotek/ekspertiz']);
   var SABLON_UZUNLUK = 40;
-  var SABLON_EN_COK = 20;
-  var SABLON_HATASI = 'Şablonları virgülle ayırarak yazın (en fazla 20).';
+  var SABLON_EN_COK = 25;
+  var SABLON_HATASI = 'Şablonları virgülle ayırarak yazın (en fazla 25).';
   var sayac = 0;
 
   function iki(n) { return (n < 10 ? '0' : '') + n; }
@@ -280,7 +283,8 @@ html,body{background:#fff}
       sablonlar: null
     };
     var sb = metinDizisi(o.sablonlar) ? sablonTemizle(o.sablonlar) : [];
-    d.sablonlar = sb.length >= 1 && sb.length <= SABLON_EN_COK ? sb : VARSAYILAN_SABLONLAR.slice();
+    var eskiVarsayilan = sb.join('\n') === ESKI_VARSAYILAN_SABLONLAR.join('\n');
+    d.sablonlar = sb.length >= 1 && sb.length <= SABLON_EN_COK && !eskiVarsayilan ? sb : VARSAYILAN_SABLONLAR.slice();
     return { durum: gunDevret(d, bugun), uyari: '' };
   }
 
