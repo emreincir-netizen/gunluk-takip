@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-HRJRrpYwlSuSCZnypNDlh0C1ojKoryyaPGpH1kJj6Kg='; style-src 'sha256-bsqQloAu5nx8rv3TGgZ3niwHKcJXDXhJqJG+PFlqoTI='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jvLkGkkHPL7PGu6Ncb1vLVLI0TeXoiKoQXPrAlDl9SA='; style-src 'sha256-bsqQloAu5nx8rv3TGgZ3niwHKcJXDXhJqJG+PFlqoTI='; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Günlük İş Takip</title>
 <style>
@@ -172,6 +172,7 @@ html,body{background:#fff}
     'Müşteri araması', 'Maaş protokolü', 'Gecikme/tahsilat takibi', 'İpotek/ekspertiz']);
   var SABLON_UZUNLUK = 40;
   var SABLON_EN_COK = 25;
+  var SABLON_SURUM = 2;
   var SABLON_HATASI = 'Şablonları virgülle ayırarak yazın (en fazla 25).';
   var sayac = 0;
 
@@ -184,7 +185,8 @@ html,body{background:#fff}
       notlar: [],
       kontrolSaatleri: ['10:30', '12:00', '14:30', '16:30'],
       kontrolEdilen: [],
-      sablonlar: VARSAYILAN_SABLONLAR.slice()
+      sablonlar: VARSAYILAN_SABLONLAR.slice(),
+      sablonSurum: SABLON_SURUM
     };
   }
 
@@ -214,7 +216,8 @@ html,body{background:#fff}
       notlar: notlar,
       kontrolSaatleri: d.kontrolSaatleri.slice(),
       kontrolEdilen: d.kontrolEdilen.slice(),
-      sablonlar: d.sablonlar.slice()
+      sablonlar: d.sablonlar.slice(),
+      sablonSurum: d.sablonSurum
     };
   }
 
@@ -385,6 +388,20 @@ html,body{background:#fff}
     return liste;
   }
 
+  // Yeni şablonlardan önce kaydedilmiş listeye eksikleri bir kez ekler (sablonSurum bunu işaretler);
+  // kullanıcının şablonları ve sırası korunur. İlk varsayılanlardan hiçbiri yoksa liste tümüyle
+  // kullanıcınındır; önerilen yenilerden biri varsa yeni liste zaten görülmüştür: ikisine de dokunulmaz.
+  // Vergi ve SGK elle de eklenmiş olabileceği için yeni listeyi görmüş sayılmaya yetmez.
+  function sablonTamamla(liste) {
+    var kucuk = function (a) { return a.toLocaleLowerCase('tr'); };
+    var mevcut = liste.map(kucuk);
+    var icinde = function (a) { return mevcut.indexOf(kucuk(a)) !== -1; };
+    var yeniler = VARSAYILAN_SABLONLAR.slice(ESKI_VARSAYILAN_SABLONLAR.length);
+    var gorulmus = yeniler.some(function (a) { return a !== 'Vergi' && a !== 'SGK' && icinde(a); });
+    if (gorulmus || !ESKI_VARSAYILAN_SABLONLAR.some(icinde)) return liste;
+    return liste.concat(yeniler.filter(function (a) { return !icinde(a); })).slice(0, SABLON_EN_COK);
+  }
+
   function sablonlariAyarla(d, metin) {
     var liste = sablonTemizle(String(metin).split(','));
     if (liste.length < 1 || liste.length > SABLON_EN_COK) return { durum: d, hata: SABLON_HATASI };
@@ -548,11 +565,12 @@ html,body{background:#fff}
       notlar: o.notlar.filter(notGecerli).map(function (n) { return notTemizle(n, kayitGunu, bilinen[n.id]); }),
       kontrolSaatleri: metinDizisi(o.kontrolSaatleri) ? o.kontrolSaatleri.slice() : VARSAYILAN_SAATLER.slice(),
       kontrolEdilen: metinDizisi(o.kontrolEdilen) ? o.kontrolEdilen.slice() : [],
-      sablonlar: null
+      sablonlar: null,
+      sablonSurum: SABLON_SURUM
     };
     var sb = metinDizisi(o.sablonlar) ? sablonTemizle(o.sablonlar) : [];
-    var eskiVarsayilan = sb.join('\n') === ESKI_VARSAYILAN_SABLONLAR.join('\n');
-    d.sablonlar = sb.length >= 1 && sb.length <= SABLON_EN_COK && !eskiVarsayilan ? sb : VARSAYILAN_SABLONLAR.slice();
+    if (sb.length < 1 || sb.length > SABLON_EN_COK) d.sablonlar = VARSAYILAN_SABLONLAR.slice();
+    else d.sablonlar = o.sablonSurum === SABLON_SURUM ? sb : sablonTamamla(sb);
     return { durum: d, uyari: '' };
   }
 
